@@ -1,0 +1,61 @@
+﻿@page "/events/details/{id:int}"
+@inject NavigationManager Navigation
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event selectedEvent;
+
+    protected override void OnInitialized()
+    {
+        selectedEvent = GetEventById(Id);
+        if (selectedEvent == null)
+        {
+            Navigation.NavigateTo("/events/not-found");
+        }
+    }
+
+    private Event GetEventById(int id)
+    {
+        // Replace with real data access later
+        var events = GetMockEvents();
+        return events.FirstOrDefault(e => e.Id == id);
+    }
+
+    private List<Event> GetMockEvents()
+    {
+        return new List<Event>
+        {
+            new Event { Id = 1, Name = "Tech Summit", Date = DateTime.Now.AddDays(10), Location = "New York" },
+            new Event { Id = 2, Name = "DevCon", Date = DateTime.Now.AddDays(20), Location = "San Francisco" },
+        };
+    }
+}
+
+
+@inject UserSessionService SessionService
+
+@if (SessionService.IsRegistered(Id))
+{
+    <p>✅ You are registered for this event.</p>
+    <button class="btn btn-success" @onclick="MarkAttendance">Mark Attendance</button>
+}
+
+<h4>Attendees:</h4>
+<ul>
+    @foreach (var name in SessionService.GetAttendees(Id))
+    {
+        <li>@name</li>
+    }
+</ul>
+
+@code {
+    private void MarkAttendance()
+    {
+        var user = SessionService.GetUserForEvent(Id);
+        if (!string.IsNullOrEmpty(user))
+        {
+            SessionService.TrackAttendance(Id, user);
+        }
+    }
+}
